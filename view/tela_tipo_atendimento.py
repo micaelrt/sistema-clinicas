@@ -11,15 +11,16 @@ class TelaTipoAtendimento(TelaAbstrata):
             0: "Voltar",
         })
 
-    def pega_dados_tipo(self) -> dict:
-        print("\n-------- DADOS DO TIPO DE ATENDIMENTO --------")
-        return {
-            "nome": self.le_texto("Nome (ex.: Consulta, Exame, Retorno): "),
-            "descricao": self.le_texto("Descrição: ", obrigatorio=False),
-        }
+    def pega_dados_tipo(self, dados_atuais: dict = None) -> dict:
+        return self._formulario("Dados do tipo de atendimento", [
+            ("nome", "Nome (ex.: Consulta, Exame, Retorno)", "texto"),
+            ("descricao", "Descrição (opcional)", "texto_opcional"),
+        ], dados_atuais)
 
-    def seleciona_tipo(self) -> str:
-        return self.le_texto("Nome do tipo de atendimento: ")
+    def seleciona_tipo(self, opcoes: list) -> str:
+        return self._seleciona("Selecionar tipo de atendimento", "Tipo", opcoes,
+                               "Nenhum tipo de atendimento cadastrado.")
 
-    def mostra_tipo(self, dados: dict):
-        print(f"Tipo: {dados['nome']} | Descrição: {dados['descricao'] or '-'}")
+    def mostra_tipos(self, tipos: list):
+        linhas = [[dados["nome"], dados["descricao"] or "-"] for dados in tipos]
+        self._mostra_tabela("Tipos de atendimento", ["Nome", "Descrição"], linhas)

@@ -11,21 +11,34 @@ class TelaPaciente(TelaAbstrata):
             0: "Voltar",
         })
 
-    def pega_dados_paciente(self, incluir_cpf: bool = True) -> dict:
-        print("\n-------- DADOS DO PACIENTE --------")
-        dados = {}
-        if incluir_cpf:
-            dados["cpf"] = self.le_cpf("CPF: ")
-        dados["nome"] = self.le_texto("Nome: ")
-        dados["celular"] = self.le_texto("Celular: ")
-        dados["data_nascimento"] = self.le_data("Data de nascimento (DD/MM/AAAA): ")
-        return dados
+    def pega_dados_paciente(self, dados_atuais: dict = None) -> dict:
+        # Sem dados_atuais é inclusão (pede o CPF); com dados_atuais é alteração (CPF fixo).
+        campos = []
+        cabecalho = None
+        if dados_atuais is None:
+            campos.append(("cpf", "CPF", "cpf"))
+        else:
+            cabecalho = f"CPF: {dados_atuais['cpf']} (o CPF não pode ser alterado)"
+        campos += [
+            ("nome", "Nome", "texto"),
+            ("celular", "Celular", "texto"),
+            ("data_nascimento", "Data de nascimento (DD/MM/AAAA)", "data"),
+        ]
+        return self._formulario("Dados do paciente", campos, dados_atuais, cabecalho)
 
-    def seleciona_paciente(self) -> str:
-        return self.le_cpf("CPF do paciente: ")
+    def seleciona_paciente(self, opcoes: list) -> str:
+        return self._seleciona("Selecionar paciente", "Paciente", opcoes,
+                               "Nenhum paciente cadastrado.")
 
-    def seleciona_responsavel(self) -> str:
-        return self.le_cpf("Paciente menor de idade. CPF do responsável (paciente adulto já cadastrado): ")
+    def seleciona_responsavel(self, opcoes: list, cpf_atual: str = None) -> str:
+        return self._seleciona("Responsável", "Responsável", opcoes,
+                               "Paciente menor de idade: cadastre antes um paciente adulto "
+                               "para ser o responsável.",
+                               cpf_atual, "Paciente menor de 18 anos: escolha um responsável maior de idade.")
 
-    def mostra_paciente(self, dados: str):
-        print(dados)
+    def mostra_pacientes(self, pacientes: list):
+        linhas = [[dados["nome"], dados["cpf"], dados["celular"],
+                   dados["data_nascimento"].strftime("%d/%m/%Y"), dados["idade"],
+                   dados["responsavel"] or "-"] for dados in pacientes]
+        self._mostra_tabela("Pacientes",
+                            ["Nome", "CPF", "Celular", "Nascimento", "Idade", "Responsável"], linhas)

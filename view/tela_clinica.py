@@ -13,28 +13,24 @@ class TelaClinica(TelaAbstrata):
             0: "Voltar",
         })
 
-    def pega_dados_clinica(self) -> dict:
-        print("\n-------- DADOS DA CLÍNICA --------")
-        return {
-            "nome": self.le_texto("Nome: "),
-            "cidade": self.le_texto("Cidade: "),
-            "descricao": self.le_texto("Descrição: ", obrigatorio=False),
-            "hora_abertura": self.le_hora("Hora de abertura (HH:MM): "),
-            "hora_fechamento": self.le_hora("Hora de fechamento (HH:MM): "),
-        }
+    def pega_dados_clinica(self, dados_atuais: dict = None) -> dict:
+        return self._formulario("Dados da clínica", [
+            ("nome", "Nome", "texto"),
+            ("cidade", "Cidade", "texto"),
+            ("descricao", "Descrição (opcional)", "texto_opcional"),
+            ("hora_abertura", "Hora de abertura (HH:MM)", "hora"),
+            ("hora_fechamento", "Hora de fechamento (HH:MM)", "hora"),
+        ], dados_atuais)
 
-    def seleciona_clinica(self) -> str:
-        return self.le_texto("Nome da clínica: ")
+    def seleciona_clinica(self, opcoes: list) -> str:
+        return self._seleciona("Selecionar clínica", "Clínica", opcoes, "Nenhuma clínica cadastrada.")
 
-    def seleciona_profissional(self) -> str:
-        return self.le_cpf("CPF do profissional: ")
+    def seleciona_profissional(self, opcoes: list, mensagem_vazia: str) -> str:
+        return self._seleciona("Selecionar profissional", "Profissional", opcoes, mensagem_vazia)
 
-    def mostra_clinica(self, dados: dict):
-        print(f"\nClínica: {dados['nome']} | Cidade: {dados['cidade']}")
-        print(f"Descrição: {dados['descricao'] or '-'}")
-        print(f"Funcionamento: {dados['hora_abertura'].strftime('%H:%M')} às "
-              f"{dados['hora_fechamento'].strftime('%H:%M')}")
-        if dados["profissionais"]:
-            print("Profissionais: " + "; ".join(dados["profissionais"]))
-        else:
-            print("Profissionais: nenhum vinculado")
+    def mostra_clinicas(self, clinicas: list):
+        linhas = [[dados["nome"], dados["cidade"], dados["descricao"] or "-",
+                   f"{dados['hora_abertura'].strftime('%H:%M')} às {dados['hora_fechamento'].strftime('%H:%M')}",
+                   "; ".join(dados["profissionais"]) or "nenhum vinculado"] for dados in clinicas]
+        self._mostra_tabela("Clínicas",
+                            ["Nome", "Cidade", "Descrição", "Funcionamento", "Profissionais"], linhas)

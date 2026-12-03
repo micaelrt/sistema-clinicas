@@ -1,3 +1,5 @@
+from datetime import date
+
 from view.tela_abstrata import TelaAbstrata
 
 
@@ -15,46 +17,46 @@ class TelaAtendimento(TelaAbstrata):
             0: "Voltar",
         })
 
-    def pega_dados_atendimento(self) -> dict:
-        print("\n-------- DADOS DO ATENDIMENTO --------")
-        return {
-            "nome_clinica": self.le_texto("Nome da clínica: "),
-            "cpf_paciente": self.le_cpf("CPF do paciente: "),
-            "cpf_profissional": self.le_cpf("CPF do profissional: "),
-            "nome_tipo": self.le_texto("Tipo de atendimento: "),
-            "data": self.le_data("Data (DD/MM/AAAA): "),
-            "hora_inicio": self.le_hora("Hora de início (HH:MM): "),
-            "hora_fim": self.le_hora("Hora de fim (HH:MM): "),
-            "valor": self.le_valor("Valor do atendimento (R$): "),
-        }
+    def pega_dados_atendimento(self, opcoes: dict, dados_atuais: dict = None) -> dict:
+        # opcoes: listas de (valor, texto) para clínicas, pacientes, profissionais e tipos.
+        return self._formulario("Dados do atendimento", [
+            ("nome_clinica", "Clínica", "combo", opcoes["clinicas"]),
+            ("cpf_paciente", "Paciente", "combo", opcoes["pacientes"]),
+            ("cpf_profissional", "Profissional", "combo", opcoes["profissionais"]),
+            ("nome_tipo", "Tipo de atendimento", "combo", opcoes["tipos"]),
+            ("data", "Data (DD/MM/AAAA)", "data"),
+            ("hora_inicio", "Hora de início (HH:MM)", "hora"),
+            ("hora_fim", "Hora de fim (HH:MM)", "hora"),
+            ("valor", "Valor do atendimento (R$)", "valor"),
+        ], dados_atuais or {"data": date.today()})
 
-    def seleciona_atendimento(self) -> int:
-        return self.le_num_inteiro("Código do atendimento: ")
+    def seleciona_atendimento(self, opcoes: list) -> int:
+        return self._seleciona("Selecionar atendimento", "Atendimento", opcoes,
+                               "Nenhum atendimento cadastrado.")
 
-    def mostra_atendimento(self, dados: dict):
-        print(f"\nAtendimento #{dados['codigo']} | {dados['tipo']} | "
-              f"{dados['data'].strftime('%d/%m/%Y')} das {dados['hora_inicio'].strftime('%H:%M')} "
-              f"às {dados['hora_fim'].strftime('%H:%M')}")
-        print(f"Clínica: {dados['clinica']} | Paciente: {dados['paciente']} | "
-              f"Profissional: {dados['profissional']}")
-        print(f"Valor: R$ {dados['valor']:.2f} | Procedimentos: {dados['qtd_procedimentos']} | "
-              f"Total: R$ {dados['valor_total']:.2f} | Pago: R$ {dados['valor_pago']:.2f} | "
-              f"Restante: R$ {dados['valor_restante']:.2f}")
+    def mostra_atendimentos(self, atendimentos: list):
+        linhas = [[f"#{dados['codigo']}", dados["tipo"], dados["data"].strftime("%d/%m/%Y"),
+                   f"{dados['hora_inicio'].strftime('%H:%M')} - {dados['hora_fim'].strftime('%H:%M')}",
+                   dados["clinica"], dados["paciente"], dados["profissional"],
+                   f"R$ {dados['valor']:.2f}", dados["qtd_procedimentos"],
+                   f"R$ {dados['valor_total']:.2f}", f"R$ {dados['valor_pago']:.2f}",
+                   f"R$ {dados['valor_restante']:.2f}"] for dados in atendimentos]
+        self._mostra_tabela("Atendimentos", ["Código", "Tipo", "Data", "Horário", "Clínica", "Paciente",
+                                             "Profissional", "Valor", "Proced.", "Total", "Pago",
+                                             "Restante"], linhas)
 
-    def pega_dados_procedimento(self) -> dict:
-        print("\n-------- DADOS DO PROCEDIMENTO --------")
-        return {
-            "descricao": self.le_texto("Descrição: "),
-            "custo": self.le_valor("Custo (R$): "),
-            "cpf_profissional": self.le_cpf("CPF do profissional responsável: "),
-        }
+    def pega_dados_procedimento(self, opcoes_profissionais: list, dados_atuais: dict = None) -> dict:
+        return self._formulario("Dados do procedimento", [
+            ("descricao", "Descrição", "texto"),
+            ("custo", "Custo (R$)", "valor"),
+            ("cpf_profissional", "Profissional responsável", "combo", opcoes_profissionais),
+        ], dados_atuais)
 
-    def seleciona_procedimento(self, quantidade: int) -> int:
-        numero = self.le_num_inteiro("Número do procedimento: ", list(range(1, quantidade + 1)))
-        return numero - 1
+    def seleciona_procedimento(self, opcoes: list) -> int:
+        return self._seleciona("Selecionar procedimento", "Procedimento", opcoes,
+                               "Esse atendimento não possui procedimentos.")
 
-    def mostra_procedimentos(self, procedimentos: list):
-        print("\n-------- PROCEDIMENTOS --------")
-        for numero, dados in enumerate(procedimentos, start=1):
-            print(f"{numero} - {dados['descricao']} | Custo: R$ {dados['custo']:.2f} | "
-                  f"Responsável: {dados['profissional']}")
+    def mostra_procedimentos(self, titulo: str, procedimentos: list):
+        linhas = [[numero, dados["descricao"], f"R$ {dados['custo']:.2f}", dados["profissional"]]
+                  for numero, dados in enumerate(procedimentos, start=1)]
+        self._mostra_tabela(titulo, ["Nº", "Descrição", "Custo", "Responsável"], linhas)

@@ -12,6 +12,4 @@ class TelaRelatorio(TelaAbstrata):
         })
 
     def mostra_relatorio(self, titulo: str, linhas: list):
-        print(f"\n======== {titulo} ========")
-        for linha in linhas:
-            print(linha)
+        self._mostra_texto(titulo, linhas)

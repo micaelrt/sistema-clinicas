@@ -11,20 +11,29 @@ class TelaProfissional(TelaAbstrata):
             0: "Voltar",
         })
 
-    def pega_dados_profissional(self, incluir_cpf: bool = True) -> dict:
-        print("\n-------- DADOS DO PROFISSIONAL --------")
-        dados = {}
-        if incluir_cpf:
-            dados["cpf"] = self.le_cpf("CPF: ")
-        dados["nome"] = self.le_texto("Nome: ")
-        dados["celular"] = self.le_texto("Celular: ")
-        dados["data_nascimento"] = self.le_data("Data de nascimento (DD/MM/AAAA): ")
-        dados["especialidade"] = self.le_texto("Especialidade: ")
-        dados["registro_profissional"] = self.le_texto("Registro profissional (CRM, COREN etc.): ")
-        return dados
+    def pega_dados_profissional(self, dados_atuais: dict = None) -> dict:
+        campos = []
+        cabecalho = None
+        if dados_atuais is None:
+            campos.append(("cpf", "CPF", "cpf"))
+        else:
+            cabecalho = f"CPF: {dados_atuais['cpf']} (o CPF não pode ser alterado)"
+        campos += [
+            ("nome", "Nome", "texto"),
+            ("celular", "Celular", "texto"),
+            ("data_nascimento", "Data de nascimento (DD/MM/AAAA)", "data"),
+            ("especialidade", "Especialidade", "texto"),
+            ("registro_profissional", "Registro profissional (CRM, COREN...)", "texto"),
+        ]
+        return self._formulario("Dados do profissional", campos, dados_atuais, cabecalho)
 
-    def seleciona_profissional(self) -> str:
-        return self.le_cpf("CPF do profissional: ")
+    def seleciona_profissional(self, opcoes: list) -> str:
+        return self._seleciona("Selecionar profissional", "Profissional", opcoes,
+                               "Nenhum profissional cadastrado.")
 
-    def mostra_profissional(self, dados: str):
-        print(dados)
+    def mostra_profissionais(self, profissionais: list):
+        linhas = [[dados["nome"], dados["cpf"], dados["celular"],
+                   dados["data_nascimento"].strftime("%d/%m/%Y"), dados["especialidade"],
+                   dados["registro_profissional"]] for dados in profissionais]
+        self._mostra_tabela("Profissionais de saúde",
+                            ["Nome", "CPF", "Celular", "Nascimento", "Especialidade", "Registro"], linhas)
