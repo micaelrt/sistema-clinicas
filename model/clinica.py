@@ -78,6 +78,13 @@ class Clinica:
             raise ProfissionalNaoVinculadoException()
         self.__profissionais.remove(profissional)
 
+    def reconectar_profissionais(self, profissionais: list):
+        # Usado só ao carregar os arquivos: troca as cópias gravadas em clinicas.pkl
+        # pelos objetos oficiais do ProfissionalDAO.
+        if not all(isinstance(profissional, ProfissionalSaude) for profissional in profissionais):
+            raise TypeError("Só é possível vincular profissionais de saúde.")
+        self.__profissionais = list(profissionais)
+
     def possui_profissional(self, profissional: ProfissionalSaude) -> bool:
         return profissional in self.__profissionais
 

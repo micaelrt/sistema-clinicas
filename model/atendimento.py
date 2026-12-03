@@ -113,6 +113,20 @@ class Atendimento:
         self.__hora_fim = hora_fim
         self.__valor = float(valor)
 
+    def reconectar(self, clinica: Clinica, paciente: Paciente, profissional: ProfissionalSaude,
+                   tipo: TipoAtendimento):
+        # Usado só ao carregar os arquivos: cada arquivo .pkl guarda uma cópia própria dos
+        # objetos relacionados, e aqui trocamos essas cópias pelos objetos oficiais dos DAOs.
+        # Não revalida as regras de negócio, porque os dados já foram validados quando gravados.
+        if not isinstance(clinica, Clinica) or not isinstance(paciente, Paciente):
+            raise TypeError("Clínica ou paciente inválido.")
+        if not isinstance(profissional, ProfissionalSaude) or not isinstance(tipo, TipoAtendimento):
+            raise TypeError("Profissional ou tipo de atendimento inválido.")
+        self.__clinica = clinica
+        self.__paciente = paciente
+        self.__profissional = profissional
+        self.__tipo = tipo
+
     def incluir_procedimento(self, descricao: str, custo: float,
                              profissional: ProfissionalSaude) -> Procedimento:
         if not self.__clinica.possui_profissional(profissional):

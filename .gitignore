@@ -12,3 +12,6 @@ venv/
 .idea/
 Thumbs.db
 desktop.ini
+
+# Arquivos gerados pela persistência
+dados/
