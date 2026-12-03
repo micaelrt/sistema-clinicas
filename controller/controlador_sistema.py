@@ -20,6 +20,10 @@ class ControladorSistema:
         self.__controlador_pagamentos = ControladorPagamentos(self)
         self.__controlador_relatorios = ControladorRelatorios(self)
         self.__tela_sistema = TelaSistema()
+        # Depois que todos os DAOs carregaram seus arquivos, religa os objetos relacionados
+        # (a ordem importa: as clínicas precisam estar religadas antes dos atendimentos).
+        self.__controlador_clinicas.reconecta_referencias()
+        self.__controlador_atendimentos.reconecta_referencias()
 
     @property
     def controlador_pacientes(self) -> ControladorPacientes:
